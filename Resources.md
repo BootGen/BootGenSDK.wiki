@@ -1,6 +1,28 @@
-## Marking nested resources
+## Creating resources
+First, create a new API:
+```csharp
+var api = new BootGenApi();
+```
+Then, add your model as a resource to the API:
+```csharp
+Resource tickets = api.AddResource<Ticket>("Tickets");
+```
+The string parameter of this function is the name of the resource. Resources by default have the following operations:
+* **GET** /tickets: list all tickets
+* **POST** /tickets: add a new ticket
+* **GET** /tickets/{id}: get the ticket with the given id.
+* **PUT** /tickets/{id}: update the ticket with the given id.
+* **DELETE** /tickets/{id}: delete the ticket with the given id.
 
-BootGen supports a single level of resource nesting. To mark resource nesting at the model level, use the "Resource" decorator:
+You may also create a read-only resource:
+```csharp
+Resource tickets = api.AddResource<Ticket>("Tickets", isReadonly: true);
+```
+This resource would only have the two GET operations.
+
+
+## Creating nested resources (One-To-Many)
+BootGen supports a single level of nesting. One use case for that is when you have a parent-child, or one-to-many relation between two resources. For example tickets might be separated into subtasks:
 
 ```csharp
 class Ticket
@@ -10,11 +32,18 @@ class Ticket
     public string Title { get; set; }
     public string Description { get; set; }
     [Resource]
-    public List<SubTask> SubTasks { get; set; }
+    public List<Subtask> Subtasks { get; set; }
 }
 ```
 
-Marking a nested resource at the model level, has no effect on the generated production code. From this perspective the code above is equivalent with the following:
+In this case you should add both Ticket and SubTask classes as resources:
+```csharp
+Resource tickets = api.AddResource<Ticket>("Tickets");
+Resource subtasks = api.AddResource<Subtask>("Subtask", parent: tickets);
+```
+The subtasks of a given ticket will be available, at the following URL: /tickets/{id}/subtasks
+### Marking nested resources
+You might have noticed the "Resource" decorator on the "Subtasks" property. This decorator will make the generator ignore this property when generating production code, so the model above is equivalent with the following:
 
 ```csharp
 class Ticket
@@ -25,5 +54,6 @@ class Ticket
     public string Description { get; set; }
 }
 ```
+This property is only used for [[seeding|seeding]].
 
-Then why do this, you may ask. This feature is necessary if you wish to use [[seeding|seeding]].
+## Creating nested resources (Many-To-Many)
