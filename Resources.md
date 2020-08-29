@@ -57,3 +57,27 @@ class Ticket
 This property is only used for [[seeding|seeding]].
 
 ## Creating nested resources (Many-To-Many)
+Sometimes it is also meaningful to create nested resources when you have a many-to-many relationship between two resources, for example a ticket can have multiple assignees, and a user could be assigned to multiple tickets:
+
+```csharp
+class Ticket
+{
+    public int Id { get; set; }
+    public DateTime Deadline { get; set; }
+    public string Title { get; set; }
+    public string Description { get; set; }
+    [WithPivot]
+    public List<User> Assignees { get; set; }
+}
+```
+You can register a model multiple times as resource. Here for example it is meaningful to have two resources for the "User" model:
+
+```csharp
+Resource users = api.AddResource<User>("Users");
+Resource tickets = api.AddResource<Ticket>("Tickets");
+Resource assignees = api.AddResource<User>("Assignees", parent: tickets, pivotName: "Asignee");
+```
+By setting the "pivotName" parameter we are instructing the generator to create a pivot table for the two classes. The "Assignees" resource would have the following operations:
+* **GET** /tickets/{id}/assignees: list all assignees for the given ticket
+* **POST** /tickets{id}/assignees: assign a new user for the given ticket
+* **DELETE** /tickets/{id}/assignees/{user-id}: remove the given user from the given ticket
