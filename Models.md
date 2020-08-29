@@ -69,22 +69,9 @@ class Ticket
 
 The "HasTimestamps" decorator will also make these properties set to the correct timestamps whenever necessary.
 
-## One-To-Many and Many-To-Many relations
+## Server-only and client-only properties
 
-Imagine, that we can have multiple assignees for a ticket. We intuitively know that we need a Many-To-Many relation for this, but looking at the following code this will not be apparent for the generator:
-
-```csharp
-class Ticket
-{
-    public int Id { get; set; }
-    public DateTime Deadline { get; set; }
-    public string Title { get; set; }
-    public string Description { get; set; }
-    public List<User> Users { get; set; }
-}
-```
-
-Use the "WithPivot" decorator to generate a pivot table for a relation (which will result in a Many-To-Many relation):
+Sometimes you might wish to introduce properties to a model, that you either only use on the client side, or the server side. For this purpose you can use the "ClientOnly" and the "ServerOnly" property decorators:
 
 ```csharp
 class Ticket
@@ -93,8 +80,11 @@ class Ticket
     public DateTime Deadline { get; set; }
     public string Title { get; set; }
     public string Description { get; set; }
-    [WithPivot]
-    public List<User> Users { get; set; }
+    [ClientOnly]
+    public bool Selected { get; set; }
+    [ServerOnly]
+    public int TokenId { get; set; }
 }
 ```
 
+"ClientOnly" and "ServerOnly" properties will not be sent over the REST API.
