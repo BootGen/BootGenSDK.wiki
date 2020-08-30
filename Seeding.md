@@ -1,4 +1,4 @@
-On this page we talk about how to create database seeds. On th previous pages we have seen, how to create model, and register them as resources:
+On this page we talk about how to create database seeds. On the previous pages we have seen, how to create model, and register them as resources:
 
 ```csharp
 class User
