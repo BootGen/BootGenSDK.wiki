@@ -8,6 +8,7 @@ Generators based on BootGen can generate:
 * ORM Layer
 * Database Seeds
 * Controllers
+* Service interfaces
 * API Client
 * Client side state management
 * Rest API documentation (Open API Specification / Swagger)
